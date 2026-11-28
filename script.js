@@ -15,7 +15,7 @@
     treePoints = [];
     var strands = 9, perStrand = isMobile ? 430 : 760;
     for (var s = 0; s < strands; s++) for (var i = 0; i < perStrand; i++) {
-      var t = i / perStrand, a = t * 26 * TAU + s * TAU / strands, r = TREE_R * Math.pow(1 - t, 0.92) + 1.2;
+      var t = i / perStrand, a = t * 26 * TAU + s * TAU / strands, r = TREE_R * Math.pow(t, 0.9) + 1.2;
       treePoints.push({ t: t, a: a, r: r, size: rand(2.1, 0.9), gold: Math.random() < 0.035, ph: rand(TAU) });
     }
     bgStars = [];
@@ -74,7 +74,7 @@
   function drawRibbons(time) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (var k = 0; k < 9; k++) {
-      var t = 0.08 + k * 0.1, r = TREE_R * Math.pow(1 - t, 0.92), y = TREE_TOP + t * TREE_H, phase = time * 0.35 + k * 0.4;
+      var t = 0.08 + k * 0.1, r = TREE_R * Math.pow(t, 0.9), y = TREE_TOP + t * TREE_H, phase = time * 0.35 + k * 0.4;
       ctx.globalAlpha = 0.14 + 0.08 * Math.sin(time * 1.4 + k);
       ctx.strokeStyle = k % 3 === 0 ? '#ffe9b0' : '#d8f0ff'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.ellipse(TREE_X, y, r, r * 0.28, Math.sin(phase) * 0.15, 0, TAU); ctx.stroke();
