@@ -12,6 +12,10 @@
 
 `https://你的用户名.github.io/christmas-wx/#msg=圣诞快乐`
 
+## 音乐
+
+页面左上角有「♪ 音乐」按钮，点击后播放用 Web Audio 合成的《Jingle Bells》铃声，再点一次关闭。手机和微信浏览器需要用户主动点一下才能播放音频，这是浏览器的限制，属于正常现象。
+
 ## 部署到 GitHub Pages
 
 在本目录执行：

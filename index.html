@@ -18,6 +18,14 @@
    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
    font-size: 13px; line-height: 1; cursor: pointer;
   }
+  #musicBtn {
+   position: fixed; top: 12px; left: 12px; z-index: 10;
+   padding: 8px 12px; border: 1px solid rgba(255,255,255,.28);
+   border-radius: 999px; color: #fff; background: rgba(30,8,26,.52);
+   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+   font-size: 13px; line-height: 1; cursor: pointer;
+  }
+  #musicBtn.on { background: rgba(255,90,170,.78); border-color: rgba(255,160,210,.65); }
   #panel {
    position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%);
    width: min(340px, calc(100vw - 32px)); padding: 18px;
@@ -50,6 +58,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<button id="musicBtn" type="button">♪ 音乐</button>
 <button id="editBtn" type="button">✎ 改祝福语</button>
 <div id="panel" hidden>
  <h2>修改祝福语</h2>
@@ -563,6 +572,88 @@
    showToast('祝福语已更新');
   }
  });
+
+ var musicBtn = document.getElementById('musicBtn');
+ var audioCtx, masterGain, musicTimer;
+ var isPlaying = false;
+ var activeOscillators = [];
+ var nextNoteTime = 0;
+ var noteIndex = 0;
+ var BEAT = 0.35;
+ var NOTE_FREQ = {
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+ };
+ var MELODY = [
+  ['E4', 1], ['E4', 1], ['E4', 2],
+  ['E4', 1], ['E4', 1], ['E4', 2],
+  ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+  ['F4', 1], ['F4', 1], ['F4', 1], ['F4', 1],
+  ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+  ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1],
+  ['D4', 2], ['G4', 2]
+ ];
+
+ function playNote(freq, startTime, duration) {
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(0.16, startTime + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.92);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+  activeOscillators.push(osc);
+ }
+
+ function scheduleMusic() {
+  if (!isPlaying) return;
+  while (nextNoteTime < audioCtx.currentTime + 0.25) {
+   var note = MELODY[noteIndex];
+   var duration = note[1] * BEAT;
+   playNote(NOTE_FREQ[note[0]], nextNoteTime, duration);
+   nextNoteTime += duration;
+   noteIndex = (noteIndex + 1) % MELODY.length;
+  }
+ }
+
+ function startMusic() {
+  if (!audioCtx) {
+   var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+   if (!AudioContextClass) { showToast('当前浏览器不支持音乐'); return; }
+   audioCtx = new AudioContextClass();
+   masterGain = audioCtx.createGain();
+   masterGain.gain.value = 0.65;
+   masterGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  isPlaying = true;
+  nextNoteTime = audioCtx.currentTime + 0.08;
+  noteIndex = 0;
+  scheduleMusic();
+  musicTimer = setInterval(scheduleMusic, 60);
+  musicBtn.textContent = '♫ 音乐';
+  musicBtn.classList.add('on');
+ }
+
+ function stopMusic() {
+  isPlaying = false;
+  clearInterval(musicTimer);
+  for (var i = 0; i < activeOscillators.length; i++) {
+   try { activeOscillators[i].stop(); } catch (error) {}
+  }
+  activeOscillators = [];
+  musicBtn.textContent = '♪ 音乐';
+  musicBtn.classList.remove('on');
+ }
+
+ musicBtn.addEventListener('click', function () {
+  if (isPlaying) stopMusic(); else startMusic();
+ });
+
  window.addEventListener('hashchange', function () { setGreeting(readGreeting(), false); });
  window.addEventListener('resize', resize);
 
