@@ -14,8 +14,8 @@
   var portrait = mediaForViewport();
   if (!force && portrait === portraitMode) return;
   portraitMode = portrait;
-  var posterSrc = portrait ? "reference-portrait.jpg?v=20" : "reference.jpg?v=20";
-  var videoSrc = portrait ? "reference-portrait.mp4?v=20" : "reference.mp4?v=20";
+  var posterSrc = portrait ? "reference-portrait.jpg?v=21" : "reference.jpg?v=21";
+  var videoSrc = portrait ? "reference-portrait.mp4?v=21" : "reference.mp4?v=21";
   var poster = document.getElementById("poster");
   var muted = video.muted;
   if (poster.getAttribute("src") !== posterSrc) poster.src = posterSrc;
