@@ -3,74 +3,50 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
- <meta name="format-detection" content="telephone=no">
  <title>圣诞树</title>
  <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0308; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  canvas { display: block; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  video, canvas { position: absolute; }
+  video { width: 100%; height: 100%; object-fit: contain; }
+  canvas { pointer-events: none; }
   button, input { font: inherit; }
-  #editBtn {
-   position: fixed; top: 12px; right: 12px; z-index: 10;
-   padding: 8px 12px; border: 1px solid rgba(255,255,255,.28);
-   border-radius: 999px; color: #fff; background: rgba(30,8,26,.52);
-   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-   font-size: 13px; line-height: 1; cursor: pointer;
-  }
-  #musicBtn {
-   position: fixed; top: 12px; left: 12px; z-index: 10;
-   padding: 8px 12px; border: 1px solid rgba(255,255,255,.28);
-   border-radius: 999px; color: #fff; background: rgba(30,8,26,.52);
-   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-   font-size: 13px; line-height: 1; cursor: pointer;
-  }
-  #musicBtn.on { background: rgba(33,150,243,.88); border-color: rgba(179,229,252,.9); }
-  #panel {
-   position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%);
-   width: min(340px, calc(100vw - 32px)); padding: 18px;
-   border: 1px solid rgba(179,229,252,.32); border-radius: 18px;
-   background: rgba(24,6,22,.94); box-shadow: 0 18px 60px rgba(0,0,0,.55);
-   color: #fff;
-  }
-  #panel h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
-  #msgInput {
-   width: 100%; padding: 11px 12px; border-radius: 12px;
-   border: 1px solid rgba(255,255,255,.22); outline: none;
-   background: rgba(255,255,255,.08); color: #fff; font-size: 15px;
-  }
-  #msgInput:focus { border-color: rgba(144,202,249,.85); }
+  .top { position: fixed; top: 12px; z-index: 10; padding: 8px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; background: rgba(8,24,32,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; line-height: 1; cursor: pointer; }
+  #musicBtn { left: 12px; }
+  #musicBtn.on { background: rgba(33,150,243,.85); border-color: rgba(179,229,252,.9); }
+  #editBtn { right: 12px; }
+  #panel { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); padding: 18px; border: 1px solid rgba(179,229,252,.35); border-radius: 18px; background: rgba(8,22,30,.95); color: #fff; box-shadow: 0 18px 60px rgba(0,0,0,.6); }
+  #panel h2 { margin: 0 0 12px; font-size: 16px; }
+  #msgInput { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); outline: none; background: rgba(255,255,255,.08); color: #fff; font-size: 15px; }
+  #msgInput:focus { border-color: rgba(144,202,249,.9); }
   .actions { display: flex; gap: 8px; margin-top: 14px; }
-  .actions button {
-   flex: 1; padding: 10px 8px; border: 0; border-radius: 12px;
-   color: #fff; background: rgba(25,118,210,.92); font-size: 14px; cursor: pointer;
-  }
+  .actions button { flex: 1; padding: 10px 8px; border: 0; border-radius: 12px; color: #fff; background: rgba(25,118,210,.92); font-size: 14px; cursor: pointer; }
   .actions button.secondary { background: rgba(255,255,255,.12); }
-  .hint { margin: 10px 0 0; color: rgba(255,255,255,.58); font-size: 12px; line-height: 1.5; }
-  #toast {
-   position: fixed; z-index: 30; left: 50%; bottom: 34px; transform: translateX(-50%);
-   padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.92);
-   color: #4a0b31; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .2s;
-  }
+  .hint { margin: 10px 0 0; color: rgba(255,255,255,.6); font-size: 12px; line-height: 1.5; }
+  #toast { position: fixed; z-index: 30; left: 50%; bottom: 34px; transform: translateX(-50%); padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.94); color: #123; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .2s; }
   #toast.show { opacity: 1; }
   [hidden] { display: none !important; }
  </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<button id="musicBtn" type="button">♪ 音乐</button>
-<button id="editBtn" type="button">✎ 改祝福语</button>
+<div id="stage">
+ <video id="bgVideo" autoplay muted loop playsinline preload="auto" src="reference.mp4?v=10"></video>
+ <canvas id="overlay"></canvas>
+</div>
+<button id="musicBtn" class="top" type="button">♪ 打开声音</button>
+<button id="editBtn" class="top" type="button">✎ 改祝福语</button>
 <div id="panel" hidden>
  <h2>修改祝福语</h2>
- <input id="msgInput" type="text" maxlength="60" placeholder="输入祝福语">
+ <input id="msgInput" type="text" maxlength="40" placeholder="输入祝福语">
  <div class="actions">
   <button id="applyBtn" type="button">应用</button>
   <button id="copyBtn" type="button" class="secondary">复制链接</button>
   <button id="closeBtn" type="button" class="secondary">关闭</button>
  </div>
- <p class="hint">点击“复制链接”发给微信好友，对方打开就能看到你写的祝福语。</p>
+ <p class="hint">原视频自带 “Merry Christmas”；设置后会在底部覆盖一层文字。点“复制链接”发给好友。</p>
 </div>
 <div id="toast"></div>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>
