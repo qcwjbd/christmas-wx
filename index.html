@@ -10,7 +10,7 @@
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   img, video, canvas { position: absolute; }
   #poster, #poster img, video { width: 100%; height: 100%; object-fit: cover; }
-  @media (orientation: portrait) { #poster, #poster img, video { object-fit: cover; object-position: center; } }
+  @media (max-aspect-ratio: 3/4) { #poster, #poster img, video { object-fit: cover; object-position: center; } }
   canvas { pointer-events: none; }
   button, input { font: inherit; }
   .top { position: fixed; top: 12px; z-index: 10; padding: 8px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; background: rgba(8,24,32,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; line-height: 1; cursor: pointer; }
@@ -32,8 +32,8 @@
 </head>
 <body>
 <div id="stage">
- <picture id="poster"><source media="(orientation: portrait)" srcset="reference-portrait.jpg?v=15"><img src="reference.jpg?v=12" alt="圣诞树"></picture>
- <video id="bgVideo" autoplay muted loop playsinline preload="auto"><source media="(orientation: portrait)" src="reference-portrait.mp4?v=15" type="video/mp4"><source src="reference.mp4?v=10" type="video/mp4"></video>
+ <picture id="poster"><source media="(max-aspect-ratio: 3/4)" srcset="reference-portrait.jpg?v=15"><img src="reference.jpg?v=12" alt="圣诞树"></picture>
+ <video id="bgVideo" autoplay muted loop playsinline preload="auto"><source media="(max-aspect-ratio: 3/4)" src="reference-portrait.mp4?v=15" type="video/mp4"><source src="reference.mp4?v=10" type="video/mp4"></video>
  <canvas id="overlay"></canvas>
 </div>
 <button id="musicBtn" class="top" type="button">♪ 打开声音</button>
@@ -49,6 +49,6 @@
  <p class="hint">原视频自带 “Merry Christmas”；设置后会在底部覆盖一层文字。点“复制链接”发给好友。</p>
 </div>
 <div id="toast"></div>
-<script src="script.js?v=15"></script>
+<script src="script.js?v=16"></script>
 </body>
 </html>
