@@ -150,7 +150,7 @@
   } else {
    DESIGN_W = 1280; DESIGN_H = 720;
   }
-  SCALE = Math.max(W / DESIGN_W, H / DESIGN_H);
+  SCALE = Math.min(W / DESIGN_W, H / DESIGN_H);
   OX = (W - DESIGN_W * SCALE) / 2;
   OY = (H - DESIGN_H * SCALE) / 2;
   buildScene();
@@ -206,7 +206,7 @@
   for (var i = 0; i < particles.length; i++) {
    var p = particles[i];
    var a = p.angle + time * p.speed;
-   var r = geo.radius * Math.pow(p.t, 0.82) + p.jitter * geo.radius;
+   var r = geo.radius * Math.pow(1 - p.t, 0.82) + p.jitter * geo.radius;
    var x = geo.cx + Math.cos(a) * r;
    var y = geo.top + (1 - p.t) * geo.height;
    var tw = 0.65 + 0.35 * Math.sin(time * 3 + p.phase);
@@ -226,7 +226,7 @@
   for (var i = 0; i < ribbons.length; i++) {
    var rb = ribbons[i];
    var t = rb.t;
-   var r = geo.radius * Math.pow(t, 0.82);
+   var r = geo.radius * Math.pow(1 - t, 0.82);
    var y = geo.top + (1 - t) * geo.height;
    ctx.globalAlpha = 0.28 + 0.18 * Math.sin(time * 0.0012 + i);
    ctx.strokeStyle = i % 3 === 0 ? '#ffe9b0' : '#eaf7ff';
