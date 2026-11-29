@@ -21,7 +21,7 @@
  copyBtn.addEventListener("click", function () { setGreeting(msgInput.value, true); copyText(shareUrl()); });
  msgInput.addEventListener("keydown", function (event) { if (event.key === "Enter") { setGreeting(msgInput.value, true); panel.hidden = true; showToast("祝福语已更新"); } });
  musicBtn.addEventListener("click", function () { if (video.muted) { unlockVideo(); musicBtn.textContent = "♫ 关闭声音"; musicBtn.classList.add("on"); showToast("视频声音已打开"); } else { video.muted = true; musicBtn.textContent = "♪ 打开声音"; musicBtn.classList.remove("on"); showToast("视频声音已关闭"); } });
- video.addEventListener("loadeddata", function () { video.play().catch(function () {}); });
+ video.addEventListener("loadeddata", function () { video.play().then(function () { document.getElementById("poster").style.display = "none"; }).catch(function () {}); });
  window.addEventListener("resize", resize);
  window.addEventListener("hashchange", function () { setGreeting(readGreeting(), false); });
  resize(); setGreeting(readGreeting(), false); video.play().catch(function () {}); drawOverlay();
