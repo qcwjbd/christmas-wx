@@ -5,6 +5,28 @@
  var ctx = canvas.getContext("2d");
  var W, H, dpr;
  var greeting = "";
+ function mediaForViewport() {
+  return window.innerWidth / window.innerHeight < 0.85;
+ }
+
+ var portraitMode = null;
+ function applyResponsiveMedia(force) {
+  var portrait = mediaForViewport();
+  if (!force && portrait === portraitMode) return;
+  portraitMode = portrait;
+  var posterSrc = portrait ? "reference-portrait.jpg?v=19" : "reference.jpg?v=12";
+  var videoSrc = portrait ? "reference-portrait.mp4?v=19" : "reference.mp4?v=10";
+  var poster = document.getElementById("poster");
+  var muted = video.muted;
+  if (poster.getAttribute("src") !== posterSrc) poster.src = posterSrc;
+  if (video.getAttribute("src") !== videoSrc) {
+   video.src = videoSrc;
+   video.muted = muted;
+   video.load();
+   video.play().catch(function () {});
+  }
+ }
+
  function resize() { W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr); canvas.style.width = W + "px"; canvas.style.height = H + "px"; }
  function drawOverlay() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (greeting) { var y = H * 0.83; var size = Math.max(28, Math.min(64, W * 0.045)); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "italic bold " + size + "px \"Brush Script MT\",\"Segoe Script\",\"Snell Roundhand\",cursive"; var gradient = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2); gradient.addColorStop(0, "#ffffff"); gradient.addColorStop(0.5, "#edf7ff"); gradient.addColorStop(1, "#9fd3ff"); ctx.fillStyle = gradient; ctx.shadowColor = "rgba(150,210,255,0.9)"; ctx.shadowBlur = 20; ctx.fillText(greeting, W / 2, y, W * 0.8); } requestAnimationFrame(drawOverlay); }
  function unlockVideo() { video.muted = false; video.play().then(function () { document.getElementById("poster").style.display = "none"; }).catch(function () {}); }
@@ -22,7 +44,8 @@
  msgInput.addEventListener("keydown", function (event) { if (event.key === "Enter") { setGreeting(msgInput.value, true); panel.hidden = true; showToast("祝福语已更新"); } });
  musicBtn.addEventListener("click", function () { if (video.muted) { unlockVideo(); musicBtn.textContent = "♫ 声音已开"; musicBtn.classList.add("on"); showToast("视频声音已打开"); } else { video.muted = true; musicBtn.textContent = "♪ 打开声音"; musicBtn.classList.remove("on"); showToast("视频声音已关闭"); } });
  video.addEventListener("loadeddata", function () { video.play().then(function () { document.getElementById("poster").style.display = "none"; }).catch(function () {}); });
- window.addEventListener("resize", resize);
+ window.addEventListener("resize", function () { resize(); applyResponsiveMedia(false); });
+ window.addEventListener("orientationchange", function () { setTimeout(function () { resize(); applyResponsiveMedia(false); }, 120); });
  window.addEventListener("hashchange", function () { setGreeting(readGreeting(), false); });
- resize(); setGreeting(readGreeting(), false); video.play().catch(function () {}); drawOverlay();
+ resize(); applyResponsiveMedia(true); setGreeting(readGreeting(), false); video.play().catch(function () {}); drawOverlay();
 })();
