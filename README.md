@@ -32,7 +32,7 @@
 node build.js
 ```
 
-构建需要 `F:/小猪/great-vibes.woff2`（祝福语字体）和本目录的 `jingle-pop.mp3`（音乐）。
+构建需要本目录的 `great-vibes.woff2`（祝福语字体）和 `jingle-pop.mp3`（音乐）。
 
 ## 部署到 GitHub Pages
 
